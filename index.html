@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#6c5ce7">
+    <meta name="description" content="A fun tracker that helps kids earn stars and badges for reading and writing.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Read &amp; Write">
+    <title>Read &amp; Write Adventure ⭐ — Kids Learning Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <nav id="profileBar" class="profile-bar" aria-label="Child profiles"></nav>
+      <button id="nameBtn" class="name-btn" type="button" aria-label="Set your name"></button>
+      <h1>📚 Read &amp; Write Adventure!</h1>
+
+      <section class="star-card" aria-label="Total stars earned">
+        <div class="star-count"><span id="starCount">0</span> ⭐</div>
+        <div class="star-label">stars earned</div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Adventure sections">
+        <button id="tab-missions" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-missions" tabindex="0" data-tab="missions">🎯 Missions</button>
+        <button id="tab-words" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-words" tabindex="-1" data-tab="words">🔊 Words</button>
+        <button id="tab-progress" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-progress" tabindex="-1" data-tab="progress">🏆 Progress</button>
+      </div>
+
+      <section id="panel-missions" class="panel" role="tabpanel" aria-labelledby="tab-missions">
+        <h2>Today's Missions</h2>
+        <ul id="taskList" class="task-list"></ul>
+        <form id="addForm" class="add-form">
+          <label for="newTask" class="sr-only">Add a new mission</label>
+          <input id="newTask" type="text" maxlength="60" placeholder="Add your own mission…" required>
+          <select id="newType" aria-label="Mission type">
+            <option value="read">📖 Read</option>
+            <option value="write">✏️ Write</option>
+          </select>
+          <button type="submit">Add mission</button>
+        </form>
+      </section>
+
+      <section id="panel-words" class="panel" role="tabpanel" aria-labelledby="tab-words" hidden>
+        <h2>Read-Aloud Words</h2>
+        <div class="word-card">
+          <div id="bigWord" class="big-word" aria-live="polite"></div>
+          <div class="word-actions">
+            <button id="hearBtn" type="button">🔊 Hear it</button>
+            <button id="nextWordBtn" type="button">🎲 Next word</button>
+          </div>
+        </div>
+        <p class="hint">Tap a word to hear it read aloud.</p>
+        <ul id="wordList" class="word-list"></ul>
+        <form id="wordForm" class="add-form">
+          <label for="newWord" class="sr-only">Add a practice word</label>
+          <input id="newWord" type="text" maxlength="30" placeholder="Add a word…" required>
+          <button type="submit">Add word</button>
+        </form>
+      </section>
+
+      <section id="panel-progress" class="panel" role="tabpanel" aria-labelledby="tab-progress" hidden>
+        <h2>This Week</h2>
+        <div id="chart" class="chart" role="img"></div>
+        <p id="weekTotal" class="hint"></p>
+        <h2>Badges</h2>
+        <div id="badgeGrid" class="badge-grid"></div>
+        <p id="nextBadge" class="hint"></p>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <footer>
+        <button id="installBtn" class="link-btn" type="button" hidden>📲 Install app</button>
+        <button id="soundBtn" class="link-btn" type="button">🔔 Sound: on</button>
+        <button id="deleteProfileBtn" class="link-btn" type="button">Delete this profile</button>
+        <button id="resetBtn" class="link-btn" type="button">Reset this profile's progress</button>
+      </footer>
+    </main>
+
+    <div id="celebrate" class="celebrate" hidden aria-live="assertive" aria-atomic="true">
+      <div class="celebrate-box">
+        <div id="celebrateEmoji" class="celebrate-emoji" aria-hidden="true">🎉</div>
+        <div id="celebrateMsg" class="celebrate-msg">Amazing!</div>
+      </div>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
