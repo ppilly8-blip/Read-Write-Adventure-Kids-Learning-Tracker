@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read &amp; Write Adventure ⭐</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F0EDFF;
+  --card: #FFFFFF;
+  --text: #1E1B4B;
+  --muted: #6B7280;
+  --border: rgba(0,0,0,.07);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top,0px);
+  padding-bottom: env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1A32;--card:#2A2850;--text:#E8E6FF;--muted:#9CA3AF;--border:rgba(255,255,255,.09)}}
+:root[data-theme="dark"]{--bg:#1C1A32;--card:#2A2850;--text:#E8E6FF;--muted:#9CA3AF;--border:rgba(255,255,255,.09)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100%;overscroll-behavior:none}
+
+/* HEADER */
+.header{background:linear-gradient(150deg,#4C1D95 0%,#7C3AED 60%,#A78BFA 100%);color:#fff;padding:14px 20px 18px;text-align:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:100;box-shadow:0 6px 28px rgba(76,29,149,.4)}
+.name-row{font-size:.78rem;font-weight:800;opacity:.85;cursor:pointer;margin-bottom:6px;letter-spacing:.2px}
+.header h1{font-size:1.35rem;font-weight:900;letter-spacing:-.2px}
+.star-hero{display:inline-flex;align-items:baseline;gap:5px;margin-top:10px}
+.star-num{font-size:2.6rem;font-weight:900;line-height:1;color:#FCD34D;text-shadow:0 2px 12px rgba(252,211,77,.5)}
+.star-label{font-size:.9rem;font-weight:800;opacity:.9}
+.prog-bg{height:7px;background:rgba(255,255,255,.2);border-radius:10px;margin-top:10px;overflow:hidden}
+.prog-fill{height:100%;background:#FCD34D;border-radius:10px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* PATH */
+.path{display:flex;gap:9px;overflow-x:auto;padding:14px 14px 6px;scrollbar-width:none}
+.path::-webkit-scrollbar{display:none}
+.pbtn{flex:0 0 auto;background:var(--card);border:2.5px solid;border-radius:14px;padding:11px 13px;cursor:pointer;text-align:center;min-width:108px;font-family:'Nunito',sans-serif;transition:transform .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.pbtn:hover,.pbtn.act{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.pbtn.locked{opacity:.38;cursor:not-allowed;filter:grayscale(.5)}
+.pbtn .pe{font-size:1.6rem}
+.pbtn .pn{font-size:.7rem;font-weight:900;margin-top:3px}
+.pbtn .pp{font-size:.66rem;margin-top:2px}
+
+/* MAIN */
+.main{max-width:560px;margin:0 auto;padding:10px 13px 90px}
+
+.tip{background:#FFFBEB;border-left:4px solid #F59E0B;border-radius:11px;padding:10px 14px;font-size:.8rem;font-weight:800;color:#92400E;margin-bottom:14px;line-height:1.4}
+
+.card{background:var(--card);border-radius:20px;padding:20px 18px;margin-bottom:14px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+
+.lhead{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.lic{font-size:2.2rem}
+.ltitle{font-size:1.1rem;font-weight:900}
+.lsub{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+.tlist{list-style:none}
+.titem{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.titem:last-child{border-bottom:none}
+.titem:active{opacity:.65}
+
+.chk{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;transition:background .22s,border-color .22s;color:transparent}
+.chk.done{background:#22C55E;border-color:#22C55E;color:#fff}
+
+.ttxt{font-size:.88rem;font-weight:800;line-height:1.35;flex:1}
+.ttxt.done{text-decoration:line-through;opacity:.48}
+.tstars{font-size:.85rem;flex-shrink:0;min-width:36px;text-align:right}
+
+.lvl-done-box{text-align:center;margin-top:16px;padding:14px;border-radius:14px}
+.lvl-done-box .de{font-size:2.4rem}
+.lvl-done-box .dn{font-size:.95rem;font-weight:900;margin-top:6px}
+
+/* REWARDS */
+.sec{font-size:.95rem;font-weight:900;margin:6px 0 11px;display:flex;align-items:center;gap:7px}
+.badges{display:flex;gap:9px;flex-wrap:wrap}
+.bdg{flex:1 1 88px;min-width:80px;background:var(--card);border-radius:13px;padding:11px 8px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.bdg.earned{border:2px solid #FCD34D}
+.bdg.not{opacity:.3;filter:grayscale(1)}
+.bdg .be{font-size:1.5rem}
+.bdg .bn{font-size:.63rem;font-weight:900;margin-top:3px;color:var(--text)}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.rc{background:var(--card);border-radius:15px;padding:14px 12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.rc.locked{opacity:.42;filter:grayscale(.8)}
+.rc.got{border:2px solid #FCD34D}
+.re{font-size:1.7rem}
+.rn{font-size:.82rem;font-weight:900;margin-top:4px}
+.rd{font-size:.7rem;color:var(--muted);margin-top:3px}
+.rs{font-size:.68rem;font-weight:800;color:#D97706;margin-top:5px}
+.rg{font-size:.68rem;color:#16A34A;font-weight:900;margin-top:3px}
+
+.hint{text-align:center;color:var(--muted);font-size:.79rem;font-weight:800;margin-top:6px;line-height:1.4}
+.rstbtn{display:block;margin:22px auto 0;background:transparent;border:2px solid var(--border);color:var(--muted);border-radius:30px;padding:8px 22px;font-size:.75rem;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer}
+
+/* CONFETTI */
+#cconf{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}
+.cp{position:absolute;top:-14px;animation:fall linear forwards}
+@keyframes fall{to{top:108vh;transform:rotate(720deg) translateX(60px);opacity:0}}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);display:flex;align-items:center;justify-content:center;z-index:800;animation:fi .2s}
+.overlay.hide{display:none}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:24px;padding:28px 22px;text-align:center;max-width:295px;width:88%;animation:pi .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pi{from{transform:scale(.35);opacity:0}to{transform:scale(1);opacity:1}}
+.me{font-size:3.4rem}
+.mt{font-size:1.25rem;font-weight:900;margin:9px 0 5px;color:#1E1B4B}
+.ms{font-size:.85rem;color:#6B7280;line-height:1.45}
+.mb{background:linear-gradient(135deg,#7C3AED,#A78BFA);color:#fff;border:none;border-radius:30px;padding:13px 26px;font-size:.9rem;font-weight:900;font-family:'Nunito',sans-serif;cursor:pointer;margin-top:16px;width:100%}
+</style>
+</head>
+<body>
+
+<div id="cconf"></div>
+
+<div class="overlay hide" id="modal">
+  <div class="modal">
+    <div class="me" id="me">🎉</div>
+    <div class="mt" id="mt">Amazing!</div>
+    <div class="ms" id="ms">Great job!</div>
+    <button class="mb" onclick="closeModal()">Keep going! 🚀</button>
+  </div>
+</div>
+
+<div class="header">
+  <div class="name-row" id="name-row" onclick="setName()">✏️ Tap here to set your name</div>
+  <h1>📚 Read &amp; Write Adventure!</h1>
+  <div class="star-hero">
+    <span class="star-num" id="snum">0</span>
+    <span class="star-label">⭐ stars earned</span>
+  </div>
+  <div class="prog-bg"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+</div>
+
+<div class="path" id="path"></div>
+<div class="main" id="main"></div>
+
+<script>
+const LEVELS=[
+  {id:1,name:"Letter Land",emoji:"🏡",color:"#DB2777",light:"#FDF2F8",
+   tasks:["I can name ALL 26 uppercase letters (A to Z)","I can name ALL 26 lowercase letters (a to z)","I can write my own full name","I know the 5 vowels: A · E · I · O · U","I can read short 3-letter words: cat · dog · sun · big"],
+   badge:"🎖️",bn:"Letter Hero"},
+  {id:2,name:"Word World",emoji:"🌍",color:"#D97706",light:"#FFFBEB",
+   tasks:["I can read 10 sight words (I · the · a · is · it · in · on · at · he · she)","I can write 5 simple words on my own","I can blend sounds together to make a word (c-a-t = cat!)","I can read a short 3-word sentence","I can match a picture to the right word"],
+   badge:"🧙",bn:"Word Wizard"},
+  {id:3,name:"Sentence Station",emoji:"🚂",color:"#059669",light:"#ECFDF5",
+   tasks:["I can read 20 different sight words without help","I can write a full sentence all on my own","I put spaces between every word when I write","I can read 3 sentences in a row without stopping","I always start my sentences with a Capital letter"],
+   badge:"🌟",bn:"Sentence Star"},
+  {id:4,name:"Story Kingdom",emoji:"🏰",color:"#2563EB",light:"#EFF6FF",
+   tasks:["I can read a short paragraph (5 to 6 sentences)","I can write 3 sentences about something I enjoy","I put a full stop (.) at the end of every sentence","I can say what a story is about in one sentence","I can read out loud with expression and feeling!"],
+   badge:"🦁",bn:"Story Explorer"},
+  {id:5,name:"Champion's Peak",emoji:"🏆",color:"#7C3AED",light:"#F5F3FF",
+   tasks:["I can read a full short story all by myself","I can write a paragraph with 4 or more sentences","I can spell 20 common words correctly from memory","I can retell a story I read in my very own words","I wrote my very own story about something I love ❤️"],
+   badge:"👑",bn:"Reading Champion"}
+];
+const REWARDS=[
+  {s:10,e:"🍬",n:"Sweet Treat!",d:"Ask your parents for a favourite sweet!"},
+  {s:30,e:"🎮",n:"Play Time!",d:"30 extra minutes of fun & play!"},
+  {s:55,e:"🎁",n:"Mystery Gift!",d:"A lovely surprise from your family!"},
+  {s:75,e:"🎉",n:"Grand Party!",d:"A big celebration just for you!"}
+];
+const SPT=2,SPL=5,MAX=LEVELS.length*(LEVELS[0].tasks.length*SPT+SPL);
+let S={nm:"",t:{},view:"level",al:1};
+const ld=()=>{try{const d=localStorage.getItem("rwa3");if(d)S={...S,...JSON.parse(d)}}catch(e){}};
+const sv=()=>{try{localStorage.setItem("rwa3",JSON.stringify(S))}catch(e){}};
+const ts=()=>{let x=0;LEVELS.forEach(l=>{const c=l.tasks.filter((_,i)=>S.t[`${l.id}-${i}`]).length;x+=c*SPT+(c===l.tasks.length?SPL:0)});return x};
+const lDone=id=>LEVELS.find(l=>l.id===id).tasks.every((_,i)=>S.t[`${id}-${i}`]);
+const lStars=id=>{const l=LEVELS.find(l=>l.id===id);const c=l.tasks.filter((_,i)=>S.t[`${id}-${i}`]).length;return c*SPT+(lDone(id)?SPL:0)};
+const unlk=id=>id===1||lDone(id-1);
+
+function toggleTask(lid,ti){
+  if(!unlk(lid))return;
+  const k=`${lid}-${ti}`,prev=ts();
+  S.t[k]=!S.t[k];sv();
+  const curr=ts();
+  if(S.t[k]){
+    confetti(18);
+    if(lDone(lid)){const l=LEVELS.find(x=>x.id===lid);setTimeout(()=>{confetti(70);showModal(`${l.badge} Level Complete!`,`${l.bn} badge earned! +${SPL} bonus stars!`,l.emoji)},650)}
+    REWARDS.forEach(r=>{if(prev<r.s&&curr>=r.s)setTimeout(()=>showModal(`${r.e} ${r.n}`,r.d,r.e),1700)});
+  }
+  render();
+}
+function setName(){const n=prompt("What is your name? 😊");if(n&&n.trim()){S.nm=n.trim();sv();render()}}
+function showModal(t,s,e){document.getElementById("me").textContent=e;document.getElementById("mt").textContent=t;document.getElementById("ms").textContent=s;document.getElementById("modal").classList.remove("hide")}
+function closeModal(){document.getElementById("modal").classList.add("hide")}
+function confetti(n){
+  const c=document.getElementById("cconf");
+  const cols=["#DB2777","#D97706","#FCD34D","#22C55E","#2563EB","#7C3AED","#F472B6","#60A5FA","#34D399"];
+  for(let i=0;i<n;i++){const el=document.createElement("div");el.className="cp";const sz=6+Math.random()*9;el.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?"50%":"3px"};animation-delay:${Math.random()*.7}s;animation-duration:${1.3+Math.random()*1}s;opacity:1;`;c.appendChild(el);setTimeout(()=>el.remove(),2700)}
+}
+
+function render(){
+  const total=ts();
+  document.getElementById("snum").textContent=total;
+  document.getElementById("prog").style.width=`${(total/MAX)*100}%`;
+  document.getElementById("name-row").textContent=S.nm?`⭐ Hi ${S.nm}! You're doing brilliantly!`:"✏️ Tap here to set your name";
+  // Path
+  document.getElementById("path").innerHTML=LEVELS.map(l=>{
+    const un=unlk(l.id),done=lDone(l.id),act=S.al===l.id&&S.view==="level";
+    const c=l.tasks.filter((_,i)=>S.t[`${l.id}-${i}`]).length;
+    return `<button class="pbtn ${act?"act":""} ${un?"":"locked"}" style="border-color:${l.color};${act?`background:${l.light}`:""}" onclick="${un?`selLevel(${l.id})`:"showLocked()"}"><div class="pe">${done?"✅":l.emoji}</div><div class="pn" style="color:${l.color}">${l.name}</div><div class="pp" style="color:${l.color}">${c}/${l.tasks.length} ⭐</div></button>`;
+  }).join("")+`<button class="pbtn ${S.view==="rewards"?"act":""}" style="border-color:#D97706;${S.view==="rewards"?"background:#FFFBEB":""}" onclick="selRewards()"><div class="pe">🎁</div><div class="pn" style="color:#B45309">Rewards</div><div class="pp" style="color:#B45309">${total} ⭐</div></button>`;
+  // Main
+  S.view==="rewards"?renderRewards(total):renderLevel(S.al);
+}
+
+function selLevel(id){S.al=id;S.view="level";render()}
+function selRewards(){S.view="rewards";render()}
+function showLocked(){showModal("🔒 Locked!","Finish the previous level first!","🔒")}
+
+function renderLevel(id){
+  const l=LEVELS.find(x=>x.id===id),ls=lStars(id),maxls=l.tasks.length*SPT+SPL;
+  document.getElementById("main").innerHTML=`
+  <div class="tip">👨‍👩‍👧 <strong>Parent tip:</strong> Work through each task together. When your child can do it, tap the circle to earn stars! ⭐</div>
+  <div class="card">
+    <div class="lhead">
+      <div class="lic">${l.emoji}</div>
+      <div><div class="ltitle" style="color:${l.color}">Level ${id}: ${l.name}</div><div class="lsub">⭐ ${ls} of ${maxls} stars this level</div></div>
+    </div>
+    <ul class="tlist">${l.tasks.map((t,i)=>{const d=!!S.t[`${id}-${i}`];return`<li class="titem" onclick="toggleTask(${id},${i})"><div class="chk ${d?"done":""}" style="border-color:${l.color}">${d?"✓":""}</div><div class="ttxt ${d?"done":""}">${t}</div><div class="tstars">${d?"⭐⭐":"·&nbsp;·"}</div></li>`}).join("")}</ul>
+    ${lDone(id)?`<div class="lvl-done-box" style="background:${l.light}"><div class="de">${l.badge}</div><div class="dn" style="color:${l.color}">🎉 ${l.bn} badge earned!</div></div>`:""}
+  </div>
+  ${id<LEVELS.length?`<div class="hint">${lDone(id)?`🎊 Level done! Tap "${LEVELS[id].name}" above to continue!`:`Complete all 5 tasks to unlock Level ${id+1}!`}</div>`:`<div class="hint">🏆 You've completed all 5 levels! You are a Reading Champion!</div>`}
+  <button class="rstbtn" onclick="doReset()">🔄 Reset all progress</button>`;
+}
+
+function renderRewards(total){
+  document.getElementById("main").innerHTML=`
+  <div class="card">
+    <div class="sec">🏅 My Level Badges</div>
+    <div class="badges">${LEVELS.map(l=>{const e=lDone(l.id);return`<div class="bdg ${e?"earned":"not"}"><div class="be">${l.badge}</div><div class="bn">${l.bn}</div></div>`}).join("")}</div>
+  </div>
+  <div class="sec">🎁 Special Rewards</div>
+  <div class="rgrid">${REWARDS.map(r=>{const u=total>=r.s;return`<div class="rc ${u?"got":"locked"}"><div class="re">${r.e}</div><div class="rn">${r.n}</div><div class="rd">${r.d}</div><div class="rs">Needs ${r.s} ⭐</div>${u?'<div class="rg">✅ Unlocked!</div>':""}</div>`}).join("")}</div>
+  <div class="hint" style="margin-top:18px">Show a parent when a reward unlocks! 😊</div>
+  <button class="rstbtn" onclick="doReset()">🔄 Reset all progress</button>`;
+}
+
+function doReset(){if(confirm("Reset ALL progress? This cannot be undone!")){S={nm:S.nm,t:{},view:"level",al:1};sv();render()}}
+
+ld();render();
+</script>
+</body>
+</html>
