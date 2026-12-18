@@ -1,0 +1,7 @@
+# made again by every build - do not upload
+node_modules/
+android/
+www/
+keystore/debug.keystore
+*.log
+.DS_Store

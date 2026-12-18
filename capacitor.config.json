@@ -1,0 +1,15 @@
+{
+  "appId": "app.readwriteadventure.kids",
+  "appName": "Read & Write Adventure",
+  "webDir": "www",
+  "backgroundColor": "#4C1D95",
+  "android": {
+    "backgroundColor": "#4C1D95",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

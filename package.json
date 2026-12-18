@@ -1,0 +1,22 @@
+{
+  "name": "read-write-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read & Write Adventure - kids learning tracker (Capacitor wrapper for Android)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "android:prepare": "node scripts/prepare-android.js"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "@fontsource/andika": "5.3.1",
+    "@fontsource/nunito": "5.3.1"
+  }
+}
