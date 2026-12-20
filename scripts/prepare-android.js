@@ -2,7 +2,7 @@
 /*
  * Builds the android/ project folder for "Read & Write Adventure".
  *
- *   1. makes www/ from the app's HTML file (and puts the Nunito font inside, so the app also works offline)
+ *   1. makes www/ from the app's HTML file (and puts the Nunito + Andika fonts inside, so the app also works offline)
  *   2. creates android/ from the official Capacitor template (only if it is missing)
  *   3. draws the app icon + launch screen (scripts/make-art.js) and applies a few small text patches
  *   4. copies www/ into the Android app ("cap sync")
@@ -46,31 +46,38 @@ if (!html.includes('</head>')) fail('The HTML file has no </head> tag.');
 fs.rmSync(wwwDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(wwwDir, 'fonts'), { recursive: true });
 
-// 1a. the page asks Google for the Nunito font, which does not work without internet: bundle it instead
-const fontDir = path.join(root, 'node_modules', '@fontsource', 'nunito', 'files');
+// 1a. the page asks Google for its fonts (Nunito for the text, Andika for letters and words), which does not
+// work without internet: bundle them instead
+const fonts = [
+  { family: 'Nunito', pkg: 'nunito', weights: [700, 800, 900] },
+  { family: 'Andika', pkg: 'andika', weights: [700] },
+];
 let fontCss = '';
-for (const weight of [700, 800, 900]) {
-  const file = `nunito-latin-${weight}-normal.woff2`;
-  if (!fs.existsSync(path.join(fontDir, file))) fail('font file missing: ' + file + ' (run "npm install" first)');
-  fs.copyFileSync(path.join(fontDir, file), path.join(wwwDir, 'fonts', file));
-  fontCss += `@font-face{font-family:'Nunito';font-style:normal;font-weight:${weight};font-display:swap;src:url(${file}) format('woff2')}\n`;
+for (const f of fonts) {
+  const fontDir = path.join(root, 'node_modules', '@fontsource', f.pkg, 'files');
+  for (const weight of f.weights) {
+    const file = `${f.pkg}-latin-${weight}-normal.woff2`;
+    if (!fs.existsSync(path.join(fontDir, file))) fail('font file missing: ' + file + ' (run "npm install" first)');
+    fs.copyFileSync(path.join(fontDir, file), path.join(wwwDir, 'fonts', file));
+    fontCss += `@font-face{font-family:'${f.family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(${file}) format('woff2')}\n`;
+  }
 }
-fs.writeFileSync(path.join(wwwDir, 'fonts', 'nunito.css'), fontCss);
-const localFont = '<link rel="stylesheet" href="fonts/nunito.css">';
-const googleFont = /<link[^>]*fonts\.googleapis\.com[^>]*>/i;
-html = googleFont.test(html) ? html.replace(googleFont, () => localFont) : html.replace('</head>', () => localFont + '\n</head>');
+fs.writeFileSync(path.join(wwwDir, 'fonts', 'fonts.css'), fontCss);
+const localFont = '<link rel="stylesheet" href="fonts/fonts.css">';
+html = html.replace(/<link[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*/gi, '');
+html = html.replace('</head>', () => localFont + '\n</head>');
 
 // 1b. paint the areas behind the status bar and the navigation bar purple, so their icons can always be read
 const bars = `<style>
-/* Android app: the areas behind the status bar and the navigation bar are purple */
-body::before,body::after{content:"";position:fixed;left:0;right:0;background:#4C1D95;z-index:1000;pointer-events:none}
+/* Android app: the areas behind the status bar and the navigation bar use the theme colour (purple by default) */
+body::before,body::after{content:"";position:fixed;left:0;right:0;background:var(--band,#4C1D95);z-index:1000;pointer-events:none}
 body::before{top:0;height:env(safe-area-inset-top,0px)}
 body::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 </style>
 `;
 html = html.replace('</head>', () => bars + '</head>');
 fs.writeFileSync(path.join(wwwDir, 'index.html'), html);
-log('www/ is ready (font bundled)');
+log('www/ is ready (fonts bundled)');
 
 // ---- 2. Android project from the Capacitor template -----------------------------------------
 if (!fs.existsSync(path.join(androidDir, 'app'))) {
@@ -165,6 +172,66 @@ log('icon + launch screen drawn');
   }
 }
 
+// permissions + portrait mode: vibration for the "yes!" buzz, and the app stays upright
+{
+  const file = path.join(mainDir, 'AndroidManifest.xml');
+  let xml = fs.readFileSync(file, 'utf8');
+  if (!xml.includes('android.permission.VIBRATE')) {
+    if (!xml.includes('</manifest>')) fail('AndroidManifest.xml looks different than expected.');
+    xml = xml.replace('</manifest>', () => '    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>');
+  }
+  if (!xml.includes('android:screenOrientation')) {
+    if (!/<activity\b/.test(xml)) fail('no <activity> found in AndroidManifest.xml.');
+    xml = xml.replace(/<activity\b/, (all) => all + '\n            android:screenOrientation="portrait"');
+  }
+  fs.writeFileSync(file, xml);
+  log('vibration permission + portrait mode set');
+}
+
+// The Android Back button: first ask the page whether it has something to close (a pop-up, a game, Free Play).
+// Only when it has nothing left to close does Back leave the app. (window.__rwaBack lives in the app's HTML.)
+{
+  const appId = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8')).appId;
+  const file = path.join(mainDir, 'java', ...appId.split('.'), 'MainActivity.java');
+  if (!fs.existsSync(file)) fail('MainActivity.java not found - the Capacitor template looks different than expected: ' + file);
+  const java = `package ${appId};
+
+import android.os.Bundle;
+import androidx.activity.OnBackPressedCallback;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null || getBridge().getWebView() == null) {
+                    leave();
+                    return;
+                }
+                getBridge().getWebView().evaluateJavascript(
+                    "(function(){try{return !!(window.__rwaBack&&window.__rwaBack())}catch(e){return false}})()",
+                    value -> {
+                        if (!"true".equals(value)) {
+                            leave();
+                        }
+                    });
+            }
+
+            private void leave() {
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
+    }
+}
+`;
+  fs.writeFileSync(file, java);
+  log('Back button handler written');
+}
+
 // version number: the automatic build passes its run number, so every new APK is newer than the one
 // before (Android refuses to install an older number over a newer one).
 {
@@ -177,9 +244,9 @@ log('icon + launch screen drawn');
     }
     fs.writeFileSync(
       gradleFile,
-      gradle.replace(/versionCode\s+\d+/, 'versionCode ' + build).replace(/versionName\s+"[^"]*"/, 'versionName "1.0.' + build + '"')
+      gradle.replace(/versionCode\s+\d+/, 'versionCode ' + build).replace(/versionName\s+"[^"]*"/, 'versionName "2.0.' + build + '"')
     );
-    log('version set to 1.0.' + build + ' (code ' + build + ')');
+    log('version set to 2.0.' + build + ' (code ' + build + ')');
   }
 }
 
@@ -229,7 +296,8 @@ cap('sync', 'android');
 // ---- 5. quick self-check ------------------------------------------------------------------------
 const needed = [
   'assets/public/index.html',
-  'assets/public/fonts/nunito.css',
+  'assets/public/fonts/fonts.css',
+  'assets/public/fonts/andika-latin-700-normal.woff2',
   'assets/capacitor.config.json',
   'res/drawable/splash.xml',
   'res/drawable-nodpi/splash_logo.png',
